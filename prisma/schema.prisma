@@ -66,3 +66,15 @@ model TypingIndicator {
 
   @@unique([userId, roomId])
 }
+
+model PrivateMessage {
+  id         String   @id @default(cuid())
+  content    String
+  senderId   String
+  receiverId String
+  createdAt  DateTime @default(now())
+  read       Boolean  @default(false)
+
+  @@index([senderId, receiverId])
+  @@index([receiverId, senderId])
+}

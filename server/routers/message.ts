@@ -164,4 +164,45 @@ export const messageRouter = router({
 
       return typingUsers;
     }),
+
+  sendPrivateMessage: protectedProcedure
+    .input(
+      z.object({
+        receiverId: z.string(),
+        content: z.string().min(1).max(5000),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const message = await prisma.privateMessage.create({
+        data: {
+          content: input.content,
+          senderId: ctx.userId,
+          receiverId: input.receiverId,
+        },
+      });
+
+      return message;
+    }),
+
+  getPrivateMessages: protectedProcedure
+    .input(
+      z.object({
+        receiverId: z.string(),
+        limit: z.number().min(1).max(100).default(50),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      const messages = await prisma.privateMessage.findMany({
+        where: {
+          OR: [
+            { senderId: ctx.userId, receiverId: input.receiverId },
+            { senderId: input.receiverId, receiverId: ctx.userId },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+        take: input.limit,
+      });
+
+      return messages.reverse();
+    }),
 });

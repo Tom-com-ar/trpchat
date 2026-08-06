@@ -174,4 +174,16 @@ export const userRouter = router({
         return null;
       }
     }),
+
+  getAll: protectedProcedure.query(async () => {
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        username: true,
+        displayName: true,
+        avatar: true,
+      },
+    });
+    return users;
+  }),
 });

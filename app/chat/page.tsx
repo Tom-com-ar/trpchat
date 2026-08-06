@@ -50,7 +50,7 @@ export default function ChatHome() {
             Hola, {user.displayName || user.username}
           </span>
           <button
-            onClick={() => router.push('/chat/usuarios')}
+            onClick={() => router.push('/dm')}
             className="text-sm text-blue-500 hover:text-blue-700"
           >
             Mensajes privados
