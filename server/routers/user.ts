@@ -10,18 +10,27 @@ export const userRouter = router({
   register: publicProcedure
     .input(
       z.object({
-        username: z.string().min(3).max(20),
-        password: z.string().min(6),
-        displayName: z.string().min(1).max(50).optional(),
+        username: z.string().min(3).max(20).regex(/^[a-zA-Z0-9_]+$/, 'Solo letras, números y guión bajo'),
+        email: z.string().email('Email inválido'),
+        password: z.string().min(6, 'Mínimo 6 caracteres'),
+        displayName: z.string().min(1).max(50),
       })
     )
     .mutation(async ({ input }) => {
-      const existingUser = await prisma.user.findUnique({
-        where: { username: input.username },
+      const existingUser = await prisma.user.findFirst({
+        where: {
+          OR: [
+            { username: input.username },
+            { email: input.email },
+          ],
+        },
       });
 
       if (existingUser) {
-        throw new Error('El usuario ya existe');
+        if (existingUser.username === input.username) {
+          throw new Error('El usuario ya existe');
+        }
+        throw new Error('El email ya está registrado');
       }
 
       const hashedPassword = await bcrypt.hash(input.password, 10);
@@ -29,8 +38,9 @@ export const userRouter = router({
       const user = await prisma.user.create({
         data: {
           username: input.username,
+          email: input.email,
           password: hashedPassword,
-          displayName: input.displayName || input.username,
+          displayName: input.displayName,
         },
       });
 
@@ -44,6 +54,7 @@ export const userRouter = router({
         user: {
           id: user.id,
           username: user.username,
+          email: user.email,
           displayName: user.displayName,
           avatar: user.avatar,
         },
@@ -54,23 +65,23 @@ export const userRouter = router({
   login: publicProcedure
     .input(
       z.object({
-        username: z.string(),
+        email: z.string().email(),
         password: z.string(),
       })
     )
     .mutation(async ({ input }) => {
       const user = await prisma.user.findUnique({
-        where: { username: input.username },
+        where: { email: input.email },
       });
 
       if (!user) {
-        throw new Error('Usuario o contraseña incorrectos');
+        throw new Error('Email o contraseña incorrectos');
       }
 
       const validPassword = await bcrypt.compare(input.password, user.password);
 
       if (!validPassword) {
-        throw new Error('Usuario o contraseña incorrectos');
+        throw new Error('Email o contraseña incorrectos');
       }
 
       const token = jwt.sign(
@@ -83,6 +94,7 @@ export const userRouter = router({
         user: {
           id: user.id,
           username: user.username,
+          email: user.email,
           displayName: user.displayName,
           avatar: user.avatar,
         },
@@ -96,6 +108,7 @@ export const userRouter = router({
       select: {
         id: true,
         username: true,
+        email: true,
         displayName: true,
         avatar: true,
         createdAt: true,
@@ -123,6 +136,7 @@ export const userRouter = router({
         select: {
           id: true,
           username: true,
+          email: true,
           displayName: true,
           avatar: true,
         },
@@ -145,6 +159,7 @@ export const userRouter = router({
           select: {
             id: true,
             username: true,
+            email: true,
             displayName: true,
             avatar: true,
           },
