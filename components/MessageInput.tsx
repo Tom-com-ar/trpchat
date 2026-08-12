@@ -111,13 +111,16 @@ export default function MessageInput({ roomId }: MessageInputProps) {
     });
   };
 
+  const toolBtn =
+    'flex items-center justify-center w-8 h-8 text-sm font-semibold text-slate-500 bg-slate-100 rounded-lg hover:bg-brand-100 hover:text-brand-600 transition-colors';
+
   return (
-    <div className="p-4 bg-white border-t">
-      <div className="flex gap-1 mb-2 flex-wrap">
+    <div className="bg-white/80 backdrop-blur-xl border-t border-slate-200/70 px-4 py-3 shrink-0">
+      <div className="flex gap-1 mb-2 flex-wrap items-center">
         <button
           type="button"
           onClick={() => wrapText('**', '**')}
-          className="px-3 py-1 text-sm font-bold text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
+          className={toolBtn}
           title="Negrita"
         >
           B
@@ -125,7 +128,7 @@ export default function MessageInput({ roomId }: MessageInputProps) {
         <button
           type="button"
           onClick={() => wrapText('*', '*')}
-          className="px-3 py-1 text-sm italic text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
+          className={`${toolBtn} italic`}
           title="Cursiva"
         >
           I
@@ -133,15 +136,15 @@ export default function MessageInput({ roomId }: MessageInputProps) {
         <button
           type="button"
           onClick={() => wrapText('`', '`')}
-          className="px-3 py-1 text-sm font-mono text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
-          title="Codigo"
+          className={`${toolBtn} font-mono text-xs`}
+          title="Código"
         >
           {'</>'}
         </button>
         <button
           type="button"
           onClick={() => wrapText('**_', '_**')}
-          className="px-3 py-1 text-sm font-bold italic text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
+          className={`${toolBtn} font-bold italic text-xs`}
           title="Negrita y cursiva"
         >
           B/I
@@ -149,7 +152,7 @@ export default function MessageInput({ roomId }: MessageInputProps) {
         <button
           type="button"
           onClick={() => wrapLine('> ')}
-          className="px-3 py-1 text-sm text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
+          className={toolBtn}
           title="Cita"
         >
           ❝
@@ -157,30 +160,43 @@ export default function MessageInput({ roomId }: MessageInputProps) {
         <button
           type="button"
           onClick={() => wrapLine('- ')}
-          className="px-3 py-1 text-sm text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
+          className={toolBtn}
           title="Lista"
         >
           ☰
         </button>
+        <span className="ml-auto hidden sm:block text-[11px] text-slate-400">
+          Enter para enviar · Shift+Enter para nueva línea
+        </span>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex gap-2 items-end">
         <textarea
           ref={inputRef}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Escribe un mensaje... (Enter para enviar, Shift+Enter para nueva linea)"
+          placeholder="Escribe un mensaje..."
           rows={2}
-          className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 resize-none"
+          className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 resize-none transition-shadow"
           disabled={sendMessage.isPending}
         />
         <button
           type="submit"
           disabled={sendMessage.isPending || !message.trim()}
-          className="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed self-end"
+          className="flex items-center gap-2 px-5 py-2.5 gradient-brand text-white rounded-xl font-semibold hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition shadow-lg shadow-brand-500/25 shrink-0"
         >
-          {sendMessage.isPending ? '...' : 'Enviar'}
+          {sendMessage.isPending ? (
+            <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          ) : (
+            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+            </svg>
+          )}
+          <span className="hidden md:inline">{sendMessage.isPending ? 'Enviando' : 'Enviar'}</span>
         </button>
       </form>
     </div>

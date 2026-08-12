@@ -154,40 +154,56 @@ export default function PrivateChatPage() {
 
   if (!user) return null;
 
+  const receiverName = receiverUser?.displayName || receiverUser?.username || 'Usuario';
+  const receiverInitial = receiverName[0]?.toUpperCase() || '?';
+  const toolBtn =
+    'flex items-center justify-center w-8 h-8 text-sm font-semibold text-slate-500 bg-slate-100 rounded-lg hover:bg-brand-100 hover:text-brand-600 transition-colors';
+
   return (
     <div className="h-screen flex flex-col">
-      <div className="bg-white shadow p-4 flex items-center gap-4">
-        <button
-          onClick={() => router.push('/dm')}
-          className="text-blue-500 hover:text-blue-700"
-        >
-          ← Volver
-        </button>
+      <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200/70 px-4 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-bold">
-            {receiverUser?.avatar ? (
-              <img
-                src={receiverUser.avatar}
-                alt={receiverUser.displayName || receiverUser.username}
-                className="w-8 h-8 rounded-full object-cover"
-              />
-            ) : (
-              (receiverUser?.displayName || receiverUser?.username || '?')[0].toUpperCase()
-            )}
-          </div>
-          <div>
-            <h1 className="font-bold text-gray-800">
-              {receiverUser?.displayName || receiverUser?.username || 'Usuario'}
-            </h1>
-            <p className="text-xs text-gray-400">Chat privado</p>
+          <button
+            onClick={() => router.push('/dm')}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 rounded-lg hover:bg-slate-100 hover:text-brand-600 transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Volver
+          </button>
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center text-white font-bold shadow-sm">
+                {receiverUser?.avatar ? (
+                  <img
+                    src={receiverUser.avatar}
+                    alt={receiverName}
+                    className="w-10 h-10 rounded-full object-cover"
+                  />
+                ) : (
+                  receiverInitial
+                )}
+              </div>
+              <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+            </div>
+            <div>
+              <h1 className="font-bold text-slate-900 leading-tight">{receiverName}</h1>
+              <p className="text-xs text-slate-500">Chat privado</p>
+            </div>
           </div>
         </div>
-      </div>
+        <span className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          En línea
+        </span>
+      </header>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto px-4 py-4 md:px-6 space-y-2.5">
         {!messages || messages.length === 0 ? (
-          <div className="text-center text-gray-400 mt-10">
-            No hay mensajes. Escribi el primero!
+          <div className="text-center text-slate-400 mt-10">
+            <p className="text-4xl mb-2">💬</p>
+            <p>No hay mensajes. Escribí el primero!</p>
           </div>
         ) : (
           messages.map((msg: any) => {
@@ -195,21 +211,28 @@ export default function PrivateChatPage() {
             return (
               <div
                 key={msg.id}
-                className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
+                className={`flex ${isOwn ? 'justify-end' : 'justify-start'} animate-bubble-in`}
               >
                 <div
-                  className={`max-w-[70%] rounded-lg p-3 ${
+                  className={`max-w-[75%] md:max-w-[65%] rounded-2xl px-4 py-2.5 ${
                     isOwn
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-200 text-gray-800'
+                      ? 'gradient-brand text-white shadow-lg shadow-brand-500/20 rounded-br-md'
+                      : 'bg-white border border-slate-200/80 shadow-sm text-slate-800 rounded-bl-md'
                   }`}
                 >
-                  <div className="break-words whitespace-pre-wrap prose prose-sm max-w-none">
+                  <div className="break-words whitespace-pre-wrap prose prose-sm max-w-none prose-p:my-1">
                     <ReactMarkdown
                       components={{
+                        p: ({ children }) => (
+                          <div className="my-0">{children}</div>
+                        ),
                         code: ({ children, ...props }) => (
                           <code
-                            className="bg-gray-300 text-gray-900 px-1 py-0.5 rounded text-xs"
+                            className={`px-1.5 py-0.5 rounded-md text-xs ${
+                              isOwn
+                                ? 'bg-white/20 text-white'
+                                : 'bg-brand-50 text-brand-700 border border-brand-100'
+                            }`}
                             {...props}
                           >
                             {children}
@@ -217,7 +240,11 @@ export default function PrivateChatPage() {
                         ),
                         pre: ({ children, ...props }) => (
                           <pre
-                            className="bg-gray-300 text-gray-900 p-2 rounded text-xs overflow-x-auto my-1"
+                            className={`p-3 rounded-lg text-xs overflow-x-auto my-1 ${
+                              isOwn
+                                ? 'bg-black/20 text-white'
+                                : 'bg-slate-800 text-slate-100'
+                            }`}
                             {...props}
                           >
                             {children}
@@ -233,17 +260,30 @@ export default function PrivateChatPage() {
                             {children}
                           </em>
                         ),
+                        a: ({ children, ...props }) => (
+                          <a
+                            className={isOwn ? 'text-white underline underline-offset-2' : 'text-brand-600 underline underline-offset-2'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            {...props}
+                          >
+                            {children}
+                          </a>
+                        ),
                       }}
                     >
                       {msg.content}
                     </ReactMarkdown>
                   </div>
                   <div
-                    className={`text-xs mt-1 ${
-                      isOwn ? 'text-blue-100' : 'text-gray-400'
+                    className={`text-[10px] mt-1 ${
+                      isOwn ? 'text-white/70 text-right' : 'text-slate-400'
                     }`}
                   >
-                    {new Date(msg.createdAt).toLocaleTimeString()}
+                    {new Date(msg.createdAt).toLocaleTimeString('es-AR', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </div>
                 </div>
               </div>
@@ -253,75 +293,58 @@ export default function PrivateChatPage() {
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-4 bg-white border-t">
-        <div className="flex gap-1 mb-2 flex-wrap">
-          <button
-            type="button"
-            onClick={() => wrapText('**', '**')}
-            className="px-3 py-1 text-sm font-bold text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
-            title="Negrita"
-          >
+      <div className="bg-white/80 backdrop-blur-xl border-t border-slate-200/70 px-4 py-3 shrink-0">
+        <div className="flex gap-1 mb-2 flex-wrap items-center">
+          <button type="button" onClick={() => wrapText('**', '**')} className={toolBtn} title="Negrita">
             B
           </button>
-          <button
-            type="button"
-            onClick={() => wrapText('*', '*')}
-            className="px-3 py-1 text-sm italic text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
-            title="Cursiva"
-          >
+          <button type="button" onClick={() => wrapText('*', '*')} className={`${toolBtn} italic`} title="Cursiva">
             I
           </button>
-          <button
-            type="button"
-            onClick={() => wrapText('`', '`')}
-            className="px-3 py-1 text-sm font-mono text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
-            title="Codigo"
-          >
+          <button type="button" onClick={() => wrapText('`', '`')} className={`${toolBtn} font-mono text-xs`} title="Código">
             {'</>'}
           </button>
-          <button
-            type="button"
-            onClick={() => wrapText('**_', '_**')}
-            className="px-3 py-1 text-sm font-bold italic text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
-            title="Negrita y cursiva"
-          >
+          <button type="button" onClick={() => wrapText('**_', '_**')} className={`${toolBtn} font-bold italic text-xs`} title="Negrita y cursiva">
             B/I
           </button>
-          <button
-            type="button"
-            onClick={() => wrapLine('> ')}
-            className="px-3 py-1 text-sm text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
-            title="Cita"
-          >
+          <button type="button" onClick={() => wrapLine('> ')} className={toolBtn} title="Cita">
             ❝
           </button>
-          <button
-            type="button"
-            onClick={() => wrapLine('- ')}
-            className="px-3 py-1 text-sm text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
-            title="Lista"
-          >
+          <button type="button" onClick={() => wrapLine('- ')} className={toolBtn} title="Lista">
             ☰
           </button>
+          <span className="ml-auto hidden sm:block text-[11px] text-slate-400">
+            Enter para enviar · Shift+Enter para nueva línea
+          </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex gap-2">
+        <form onSubmit={handleSubmit} className="flex gap-2 items-end">
           <textarea
             ref={inputRef}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Escribe un mensaje privado... (Enter para enviar, Shift+Enter nueva linea)"
+            placeholder="Escribe un mensaje privado..."
             rows={2}
-            className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 resize-none"
+            className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 resize-none transition-shadow"
             disabled={sendMessage.isPending}
           />
           <button
             type="submit"
             disabled={sendMessage.isPending || !message.trim()}
-            className="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 self-end"
+            className="flex items-center gap-2 px-5 py-2.5 gradient-brand text-white rounded-xl font-semibold hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition shadow-lg shadow-brand-500/25 shrink-0"
           >
-            {sendMessage.isPending ? '...' : 'Enviar'}
+            {sendMessage.isPending ? (
+              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+              </svg>
+            )}
+            <span className="hidden md:inline">{sendMessage.isPending ? 'Enviando' : 'Enviar'}</span>
           </button>
         </form>
       </div>

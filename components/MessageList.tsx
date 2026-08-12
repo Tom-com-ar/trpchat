@@ -32,12 +32,30 @@ function formatDate(date: Date) {
 
 function DateDivider({ date }: { date: Date }) {
   return (
-    <div className="flex items-center gap-4 my-4">
-      <div className="flex-1 h-px bg-gray-300"></div>
-      <span className="text-xs text-gray-500 font-medium">
+    <div className="flex items-center gap-4 my-5">
+      <div className="flex-1 h-px bg-slate-200/80"></div>
+      <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
         {formatDate(date)}
       </span>
-      <div className="flex-1 h-px bg-gray-300"></div>
+      <div className="flex-1 h-px bg-slate-200/80"></div>
+    </div>
+  );
+}
+
+function Avatar({ message, isOwn }: { message: any; isOwn: boolean }) {
+  if (isOwn) return null;
+  const name = message.user.displayName || message.user.username || '?';
+  return (
+    <div className="w-8 h-8 rounded-full shrink-0 mt-0.5 flex items-center justify-center text-white text-sm font-bold bg-gradient-to-br from-brand-500 to-accent-500 shadow-sm">
+      {message.user.avatar ? (
+        <img
+          src={message.user.avatar}
+          alt={name}
+          className="w-8 h-8 rounded-full object-cover"
+        />
+      ) : (
+        name[0].toUpperCase()
+      )}
     </div>
   );
 }
@@ -109,8 +127,12 @@ export default function MessageList({ roomId, currentUserId }: MessageListProps)
 
   if (isLoading && messages.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center text-gray-500">
-        Cargando mensajes...
+      <div className="flex-1 flex items-center justify-center text-slate-400">
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-brand-400 animate-bounce [animation-delay:-0.3s]"></div>
+          <div className="w-2 h-2 rounded-full bg-brand-400 animate-bounce [animation-delay:-0.15s]"></div>
+          <div className="w-2 h-2 rounded-full bg-brand-400 animate-bounce"></div>
+        </div>
       </div>
     );
   }
@@ -128,10 +150,11 @@ export default function MessageList({ roomId, currentUserId }: MessageListProps)
   });
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 space-y-1">
+    <div className="flex-1 overflow-y-auto px-4 py-4 md:px-6 space-y-1">
       {messages.length === 0 && (
-        <div className="text-center text-gray-400 mt-10">
-          No hay mensajes aun. Se el primero en escribir!
+        <div className="text-center text-slate-400 mt-10">
+          <p className="text-4xl mb-2">👋</p>
+          <p>No hay mensajes todavía. Sé el primero en escribir!</p>
         </div>
       )}
 
@@ -144,24 +167,42 @@ export default function MessageList({ roomId, currentUserId }: MessageListProps)
             return (
               <div
                 key={message.id}
-                className={`flex ${isOwn ? 'justify-end' : 'justify-start'} mb-2`}
+                className={`flex ${isOwn ? 'justify-end' : 'justify-start'} mb-2.5 animate-bubble-in`}
               >
+                {!isOwn && <Avatar message={message} isOwn={isOwn} />}
                 <div
-                  className={`max-w-[70%] rounded-lg p-3 ${
-                    isOwn ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800'
+                  className={`max-w-[75%] md:max-w-[65%] mx-2 rounded-2xl px-4 py-2.5 ${
+                    isOwn
+                      ? 'gradient-brand text-white shadow-lg shadow-brand-500/20 rounded-br-md'
+                      : 'bg-white border border-slate-200/80 shadow-sm text-slate-800 rounded-bl-md'
                   }`}
                 >
                   {!isOwn && (
-                    <div className="text-xs font-semibold mb-1 opacity-75">
-                      {message.user.displayName || message.user.username}
+                    <div className="flex items-baseline gap-2 mb-0.5">
+                      <span className="text-xs font-bold text-brand-600">
+                        {message.user.displayName || message.user.username}
+                      </span>
+                      <span className="text-[10px] text-slate-400">
+                        {new Date(message.createdAt).toLocaleTimeString('es-AR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
                     </div>
                   )}
-                  <div className="break-words whitespace-pre-wrap prose prose-sm max-w-none">
+                  <div className="break-words whitespace-pre-wrap prose prose-sm max-w-none prose-p:my-1">
                     <ReactMarkdown
                       components={{
+                        p: ({ children }) => (
+                          <div className="my-0">{children}</div>
+                        ),
                         code: ({ children, ...props }) => (
                           <code
-                            className="bg-gray-300 text-gray-900 px-1 py-0.5 rounded text-xs"
+                            className={`px-1.5 py-0.5 rounded-md text-xs ${
+                              isOwn
+                                ? 'bg-white/20 text-white'
+                                : 'bg-brand-50 text-brand-700 border border-brand-100'
+                            }`}
                             {...props}
                           >
                             {children}
@@ -169,7 +210,11 @@ export default function MessageList({ roomId, currentUserId }: MessageListProps)
                         ),
                         pre: ({ children, ...props }) => (
                           <pre
-                            className="bg-gray-300 text-gray-900 p-2 rounded text-xs overflow-x-auto my-1"
+                            className={`p-3 rounded-lg text-xs overflow-x-auto my-1 ${
+                              isOwn
+                                ? 'bg-black/20 text-white'
+                                : 'bg-slate-800 text-slate-100'
+                            }`}
                             {...props}
                           >
                             {children}
@@ -187,7 +232,7 @@ export default function MessageList({ roomId, currentUserId }: MessageListProps)
                         ),
                         a: ({ children, ...props }) => (
                           <a
-                            className="text-blue-300 underline"
+                            className={isOwn ? 'text-white underline underline-offset-2' : 'text-brand-600 underline underline-offset-2'}
                             target="_blank"
                             rel="noopener noreferrer"
                             {...props}
@@ -200,9 +245,14 @@ export default function MessageList({ roomId, currentUserId }: MessageListProps)
                       {message.content}
                     </ReactMarkdown>
                   </div>
-                  <div className={`text-xs mt-1 ${isOwn ? 'text-blue-100' : 'text-gray-400'}`}>
-                    {new Date(message.createdAt).toLocaleTimeString()}
-                  </div>
+                  {isOwn && (
+                    <div className="text-[10px] mt-1 text-white/70 text-right">
+                      {new Date(message.createdAt).toLocaleTimeString('es-AR', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             );

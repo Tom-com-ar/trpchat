@@ -40,7 +40,7 @@ export default function ChatRoom() {
   if (!user) {
     return (
       <div className="h-screen flex items-center justify-center">
-        <div className="text-gray-500">Entrando a la sala...</div>
+        <div className="animate-pulse text-slate-500">Entrando a la sala...</div>
       </div>
     );
   }
@@ -51,21 +51,38 @@ export default function ChatRoom() {
 
   return (
     <div className="h-screen flex flex-col">
-      <div className="bg-white shadow p-4 flex items-center justify-between">
+      <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200/70 px-4 py-3 flex items-center justify-between shrink-0">
         <button
           onClick={() => router.push('/chat')}
-          className="text-blue-500 hover:text-blue-700"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 rounded-lg hover:bg-slate-100 hover:text-brand-600 transition-colors"
         >
-          ← Volver
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Salas
         </button>
-        <div className="text-center">
-          <h1 className="font-bold text-gray-800">{room?.name || 'Chat'}</h1>
-          {room?.description && (
-            <p className="text-xs text-gray-500">{room.description}</p>
-          )}
+        <div className="flex items-center gap-3 text-center">
+          <span className="flex items-center justify-center w-9 h-9 rounded-xl gradient-brand text-white shadow-md shadow-brand-500/25">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </span>
+          <div>
+            <h1 className="font-bold text-slate-900 leading-tight">
+              {room?.name || 'Chat'}
+            </h1>
+            {room?.description && (
+              <p className="text-xs text-slate-500">{room.description}</p>
+            )}
+          </div>
         </div>
-        <div className="w-16"></div>
-      </div>
+        <div className="w-24 flex justify-end">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            En línea
+          </span>
+        </div>
+      </header>
 
       <MessageList roomId={roomId} currentUserId={user.id} />
 

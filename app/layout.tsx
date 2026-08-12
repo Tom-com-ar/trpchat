@@ -15,7 +15,7 @@ export default function RootLayout({
 
   return (
     <html lang="es">
-      <body className="bg-gray-100 min-h-screen">
+      <body className="app-bg min-h-screen">
         <trpc.Provider client={trpcClientInstance} queryClient={queryClient}>
           <QueryClientProvider client={queryClient}>
             {children}
